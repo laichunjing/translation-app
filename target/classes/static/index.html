@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>翻译应用</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            margin-bottom: 40px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-right: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-header h3 {
+            color: #333;
+        }
+
+        .translation-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: transform 0.2s;
+        }
+
+        .translation-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .translation-text {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .translation-result {
+            font-size: 16px;
+            color: #666;
+            font-style: italic;
+        }
+
+        .translation-time {
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌐 智能翻译</h1>
+            <p>输入中文词条，获取翻译结果</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <div class="input-group">
+                    <label for="chineseText">中文词条：</label>
+                    <input type="text" id="chineseText" placeholder="请输入要翻译的中文词条..." />
+                </div>
+                <button class="btn" onclick="submitTranslation()">提交翻译</button>
+                <button class="btn btn-secondary" onclick="loadAllTranslations()">获取全部翻译</button>
+            </div>
+            
+            <div id="message"></div>
+            
+            <div class="results-section">
+                <div class="results-header">
+                    <h3>翻译结果</h3>
+                </div>
+                <div id="results"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/translations';
+        
+        function showMessage(message, type = 'info') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+        
+        function showLoading() {
+            document.getElementById('results').innerHTML = '<div class="loading">加载中...</div>';
+        }
+        
+        async function submitTranslation() {
+            const chineseText = document.getElementById('chineseText').value.trim();
+            
+            if (!chineseText) {
+                showMessage('请输入要翻译的中文词条', 'error');
+                return;
+            }
+            
+            try {
+                showLoading();
+                
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        chineseText: chineseText
+                    })
+                });
+                
+                if (response.ok) {
+                    const translation = await response.json();
+                    showMessage('翻译提交成功！', 'success');
+                    document.getElementById('chineseText').value = '';
+                    loadAllTranslations(); // 重新加载所有翻译
+                } else {
+                    showMessage('翻译提交失败，请重试', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('网络错误，请检查连接', 'error');
+            }
+        }
+        
+        async function loadAllTranslations() {
+            try {
+                showLoading();
+                
+                const response = await fetch(API_BASE);
+                
+                if (response.ok) {
+                    const translations = await response.json();
+                    displayTranslations(translations);
+                } else {
+                    showMessage('获取翻译列表失败', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('网络错误，请检查连接', 'error');
+            }
+        }
+        
+        function displayTranslations(translations) {
+            const resultsDiv = document.getElementById('results');
+            
+            if (translations.length === 0) {
+                resultsDiv.innerHTML = '<div class="loading">暂无翻译记录</div>';
+                return;
+            }
+            
+            let html = '';
+            translations.forEach(translation => {
+                const date = new Date(translation.createdAt).toLocaleString('zh-CN');
+                html += `
+                    <div class="translation-item">
+                        <div class="translation-text">${translation.chineseText}</div>
+                        <div class="translation-result">${translation.translatedText}</div>
+                        <div class="translation-time">创建时间: ${date}</div>
+                    </div>
+                `;
+            });
+            
+            resultsDiv.innerHTML = html;
+        }
+        
+        // 页面加载时自动获取所有翻译
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAllTranslations();
+        });
+        
+        // 支持回车键提交
+        document.getElementById('chineseText').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                submitTranslation();
+            }
+        });
+    </script>
+</body>
+</html>

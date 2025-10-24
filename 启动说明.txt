@@ -1,0 +1,70 @@
+# 翻译应用启动说明
+
+## 🎉 文件已恢复完成！
+
+所有项目文件已经重新创建成功，包括：
+
+### 📁 项目结构
+```
+translation-app/
+├── src/main/java/com/example/translation/
+│   ├── TranslationApplication.java          # Spring Boot主应用
+│   ├── controller/TranslationController.java # REST API控制器
+│   ├── entity/Translation.java              # 翻译实体类
+│   ├── repository/TranslationRepository.java # 数据访问层
+│   └── service/TranslationService.java      # 业务逻辑层
+├── src/main/resources/
+│   ├── application.yml                      # 应用配置
+│   └── static/index.html                   # 前端页面
+├── pom.xml                                 # Maven配置
+├── run.bat                                 # Windows启动脚本
+├── README.md                               # 详细说明文档
+└── 启动说明.txt                            # 本文件
+```
+
+## 🚀 快速启动
+
+### 方法一：使用批处理文件（推荐）
+1. 双击运行 `run.bat` 文件
+2. 等待应用启动完成
+3. 打开浏览器访问 http://localhost:8080
+
+### 方法二：使用IDE
+1. 使用 IntelliJ IDEA 或 Eclipse 打开项目
+2. 运行 `TranslationApplication.java` 主类
+3. 访问 http://localhost:8080
+
+### 方法三：命令行启动
+1. 确保已安装 Java 17 和 Maven
+2. 在项目根目录执行：
+   ```
+   mvn spring-boot:run
+   ```
+
+## ✨ 功能说明
+
+1. **输入翻译**：在输入框中输入中文词条，点击"提交翻译"
+2. **查看历史**：点击"获取全部翻译"查看所有翻译记录
+3. **数据库管理**：访问 http://localhost:8080/h2-console 管理数据库
+
+## 📝 注意事项
+
+- 应用使用 H2 内存数据库，重启后数据会清空
+- 当前使用模拟翻译，返回"Translation of: [原文]"
+- 如需真实翻译，可集成百度翻译、谷歌翻译等API
+
+## 🔧 故障排除
+
+- **端口被占用**：修改 application.yml 中的端口配置
+- **Java版本问题**：确保使用 Java 17 或更高版本
+- **Maven问题**：确保 Maven 已正确安装并配置环境变量
+
+## 📞 技术支持
+
+如果遇到问题，请检查：
+1. Java 17+ 是否已安装
+2. Maven 是否已安装并配置环境变量
+3. 端口 8080 是否被其他程序占用
+4. 网络连接是否正常
+
+项目现在可以正常运行了！🎉
